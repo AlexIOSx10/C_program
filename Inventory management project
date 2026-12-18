@@ -1,0 +1,256 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Item {
+    int id;
+    char name[30];
+    int qty;
+    float price;
+    struct Item *next;
+};
+
+struct Item *head = NULL;   // head = first node
+int count = 0;              // how many items we have
+
+
+// Check if an ID is already used 
+int idExists(int id) {
+    struct Item *p = head;
+    while (p != NULL) {
+        if (p->id == id) {
+            return 1;
+        }
+        p = p->next;
+    }
+    return 0;
+}
+
+
+// 1. ADD 
+void addItem() {
+    int id;
+
+    // ask for the ID first and check it BEFORE making the node
+    printf("ID: ");
+    scanf("%d", &id);
+
+    if (idExists(id) == 1) {
+        printf("This ID already exists. Item not added.\n");
+        return;
+    }
+
+    // make a new node
+    struct Item *newNode = malloc(sizeof(struct Item));
+
+    newNode->id = id;
+    printf("Name: ");
+    scanf("%29s", newNode->name);
+    printf("Quantity: ");
+    scanf("%d", &newNode->qty);
+    printf("Price: ");
+    scanf("%f", &newNode->price);
+    newNode->next = NULL;   // last node
+
+    if (head == NULL) {
+        head = newNode;
+    } else {
+        struct Item *p = head;
+        while (p->next != NULL) {
+            p = p->next;
+        }
+        p->next = newNode;
+    }
+
+    count++;
+    printf("Item added\n");
+}
+
+
+// 2. DISPLAY 
+void display() {
+    if (head == NULL) {
+        printf("Inventory is empty.\n");
+        return;
+    }
+
+    printf("\nID\tName\t\tQty\tPrice\n");// \t indicated tap space
+
+    struct Item *p = head;      // start from the first node
+    while (p != NULL) {         // stop when we reach the end
+        printf("%d\t%s\t\t%d\t%.2f\n", p->id, p->name, p->qty, p->price);
+        p = p->next;            // move to the next node
+    }
+}
+
+
+// 3. DELETE by ID
+void deleteItem() {
+    int id;
+    printf("Enter ID to delete: ");
+    scanf("%d", &id);
+
+    struct Item *p = head;      // current node
+    struct Item *prev = NULL;   // node before the current one
+
+    // search for the node
+    while (p != NULL && p->id != id) {
+        prev = p;
+        p = p->next;
+    }
+
+    if (p == NULL) {
+        printf("Item not found.\n");
+        return;
+    }
+
+    if (prev == NULL) {
+        head = p->next;         // deleting the first node
+    } else {
+        prev->next = p->next;   // skip over the deleted node
+    }
+
+    free(p);
+    count--;
+    printf("Item deleted!\n");
+}
+
+// (sorting and binary search are easier with an array)
+void copyToArray(struct Item arr[]) {
+    struct Item *p = head;
+    int i = 0;
+    while (p != NULL) {
+        arr[i] = *p;
+        i++;
+        p = p->next;
+    }
+}
+
+
+// 4. SORT (bubble sort) ( Price and Quantity )
+void sortItems() {
+    if (count == 0) {
+        printf("Inventory is empty.\n");
+        return;
+    }
+
+    struct Item arr[count];
+    copyToArray(arr);
+
+    int choice;
+    printf("Sort by: 1. Price  2. Quantity : ");
+    scanf("%d", &choice);
+
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            int swap = 0;
+
+            if (choice == 1 && arr[j].price > arr[j + 1].price) {
+                swap = 1;
+            }
+            if (choice == 2 && arr[j].qty > arr[j + 1].qty) {
+                swap = 1;
+            }
+
+            if (swap == 1) {
+                struct Item temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+
+    printf("\nID\tName\t\tQty\tPrice\n");
+    for (int i = 0; i < count; i++) {
+        printf("%d\t%s\t\t%d\t%.2f\n", arr[i].id, arr[i].name, arr[i].qty, arr[i].price);
+    }
+}
+
+
+// sort the array by ID (bubble sort) 
+
+void sortById(struct Item arr[]) {
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = 0; j < count - i - 1; j++) {
+            if (arr[j].id > arr[j + 1].id) {
+                struct Item temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+
+// 5. BINARY SEARCH 
+void binarySearch() {
+    if (count == 0) {
+        printf("Inventory is empty.\n");
+        return;
+    }
+
+    struct Item arr[count];
+    copyToArray(arr);
+
+    // sort by ID
+    sortById(arr);
+
+    printf("\nSorted by ID:\n");
+    printf("ID\tName\t\tQty\tPrice\n");
+    for (int i = 0; i < count; i++) {
+        printf("%d\t%s\t\t%d\t%.2f\n", arr[i].id, arr[i].name, arr[i].qty, arr[i].price);
+    }
+
+    // binary search
+    int id;
+    printf("Enter ID to search: ");
+    scanf("%d", &id);
+
+    int low = 0;
+    int high = count - 1;
+
+    while (low <= high) {
+        int mid = (low + high) / 2;
+
+        if (arr[mid].id == id) {
+            printf("Found: %s, Qty = %d, Price = %.2f\n", arr[mid].name, arr[mid].qty, arr[mid].price);
+            return;
+        }
+        if (arr[mid].id < id) {
+            low = mid + 1;      // search the right half
+        } else {
+            high = mid - 1;     // search the left half
+        }
+    }
+
+    printf("Item not found.\n");
+}
+
+
+// MAIN MENU 
+int main() {
+    int choice;
+
+    do {
+        printf("\n--- INVENTORY MENU ---\n");
+        printf("1. Add item\n");
+        printf("2. Display all\n");
+        printf("3. Delete item\n");
+        printf("4. Sort items\n");
+        printf("5. Binary search (by ID)\n");
+        printf("0. Exit\n");
+        printf("Choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: addItem(); break;
+            case 2: display(); break;
+            case 3: deleteItem(); break;
+            case 4: sortItems(); break;
+            case 5: binarySearch(); break;
+            case 0: printf("Bye!\n"); break;
+            default: printf("Wrong choice.\n");
+        }
+    } while (choice != 0);
+
+    return 0;
+}
