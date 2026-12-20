@@ -1,0 +1,46 @@
+#include <stdio.h>
+
+int queue[5];
+int max = 3;
+int front = 0;
+int rear = -1;
+
+void enqueue(int val){
+  if(rear == max-1){
+    printf("overflow");
+}
+   else{
+    rear++;
+    queue[rear] = val;
+    printf("input %d\n",val);
+  }
+}
+
+void dequeue(){
+  if(front > rear ){
+    printf("underflow");
+  }
+  else{
+    printf("deleted %d\n",queue[front]);
+    front++;
+  }
+}
+void peek(){
+    if( front > rear){
+    printf("underflow");
+}
+    else{
+        printf("Top: %d\n",queue[front]);
+    }
+}
+
+int main(){
+  enqueue(10);
+  enqueue(20);
+  enqueue(30);
+
+  peek();
+  dequeue();
+  peek();
+return 0;
+}
