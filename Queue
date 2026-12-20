@@ -42,5 +42,6 @@ int main(){
   peek();
   dequeue();
   peek();
+
 return 0;
 }
